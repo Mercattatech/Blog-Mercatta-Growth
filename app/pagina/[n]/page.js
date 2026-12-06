@@ -1,11 +1,14 @@
 import { notFound } from 'next/navigation';
 import { HomePage } from '@/components/HomePage';
+import { getCurrentTenant, getRequestBaseUrl } from '@/lib/currentTenant';
 
 export const revalidate = 60;
 
 export async function generateMetadata({ params }) {
   const { n } = await params;
-  return { title: `Artigos — página ${n}`, alternates: { canonical: `/pagina/${n}/` } };
+  const { tenant } = await getCurrentTenant();
+  const base = await getRequestBaseUrl(tenant);
+  return { title: `Artigos — página ${n}`, alternates: { canonical: `${base}/pagina/${n}/` } };
 }
 
 export default async function Page({ params }) {

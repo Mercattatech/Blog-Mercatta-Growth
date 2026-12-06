@@ -2,8 +2,8 @@ import { notFound } from 'next/navigation';
 import { Shell } from '@/components/Shell';
 import { Card, CtaBanner, Cover, Pill, Sidebar, bgStyle } from '@/components/Parts';
 import { getAdjacent, getPostBySlug, getRelated } from '@/lib/posts';
-import { MAIN_SITE, extractToc, fdate, isoDay, siteUrl, trunc } from '@/lib/content';
-import { getCurrentTenant } from '@/lib/currentTenant';
+import { MAIN_SITE, extractToc, fdate, isoDay, trunc } from '@/lib/content';
+import { getCurrentTenant, getRequestBaseUrl } from '@/lib/currentTenant';
 import { getTenantById, fixBrandLinks } from '@/lib/tenant';
 import { getUser } from '@/lib/auth';
 import { SuspendedBlogScreen } from '@/components/SuspendedBlogScreen';
@@ -17,9 +17,11 @@ export async function generateMetadata({ params }) {
   const isStaff = !!(user && (user.role === 'admin' || user.role === 'superadmin'));
   const post = await getPostBySlug(slug, tenant?.id, isStaff).catch(() => null);
   if (!post) return {};
+  const base = await getRequestBaseUrl(tenant);
   const desc = post.seo_description || post.excerpt;
   const siteName = post.tenant_name || tenant?.site_title || tenant?.name || 'Blog';
   const icon = post.tenant_favicon_url || tenant?.favicon_url || post.tenant_logo_url || tenant?.logo_url || '/img/logo.png';
+  const ogImage = post.cover_url ? (post.cover_url.startsWith('http') ? post.cover_url : `${base}${post.cover_url}`) : undefined;
   return {
     title: post.seo_title || post.title,
     description: trunc(desc, 160),
@@ -28,15 +30,15 @@ export async function generateMetadata({ params }) {
       shortcut: icon,
       apple: icon,
     },
-    alternates: { canonical: `/${post.slug}/` },
+    alternates: { canonical: `${base}/${post.slug}/` },
     openGraph: {
       type: 'article',
       title: post.seo_title || post.title,
       description: trunc(desc, 200),
-      url: `/${post.slug}/`,
+      url: `${base}/${post.slug}/`,
       publishedTime: post.publish_at ? new Date(post.publish_at).toISOString() : new Date().toISOString(),
       modifiedTime: post.updated_at ? new Date(post.updated_at).toISOString() : new Date().toISOString(),
-      images: post.cover_url ? [post.cover_url] : undefined,
+      images: ogImage ? [ogImage] : undefined,
       locale: 'pt_BR',
       siteName,
     },
@@ -70,9 +72,10 @@ export default async function Page({ params }) {
     getAdjacent(post, effectiveTenant?.id),
   ]);
 
+  const base = await getRequestBaseUrl(effectiveTenant);
   const toc = extractToc(post.content);
   const showToc = toc.filter((t) => t.level === '2').length >= 3 || toc.length >= 4;
-  const url = `${siteUrl()}/${post.slug}/`;
+  const url = `${base}/${post.slug}/`;
   const cat = post.cat;
   const isBraziw = effectiveTenant?.slug === 'braziw';
   const author = post.author_id ? post.author_name : (isBraziw ? 'Equipe Braziw' : (effectiveTenant?.name || 'Redação'));
@@ -92,16 +95,16 @@ export default async function Page({ params }) {
       wordCount: post.word_count,
       keywords: [post.focus_keyword, ...(post.secondary_keywords || [])].filter(Boolean).join(', ') || undefined,
       articleSection: cat?.name,
-      image: post.cover_url ? [post.cover_url.startsWith('http') ? post.cover_url : `${siteUrl()}${post.cover_url}`] : undefined,
-      author: { '@type': post.author_id ? 'Person' : 'Organization', name: author, url: siteUrl() },
-      publisher: { '@type': 'Organization', name: effectiveTenant?.name || 'Blog', url: siteUrl() },
+      image: post.cover_url ? [post.cover_url.startsWith('http') ? post.cover_url : `${base}${post.cover_url}`] : undefined,
+      author: { '@type': post.author_id ? 'Person' : 'Organization', name: author, url: base },
+      publisher: { '@type': 'Organization', name: effectiveTenant?.name || 'Blog', url: base },
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Início', item: `${siteUrl()}/` },
-        ...(cat ? [{ '@type': 'ListItem', position: 2, name: cat.name, item: `${siteUrl()}/categoria/${cat.slug}/` }] : []),
+        { '@type': 'ListItem', position: 1, name: 'Início', item: `${base}/` },
+        ...(cat ? [{ '@type': 'ListItem', position: 2, name: cat.name, item: `${base}/categoria/${cat.slug}/` }] : []),
         { '@type': 'ListItem', position: cat ? 3 : 2, name: post.title, item: url },
       ],
     },

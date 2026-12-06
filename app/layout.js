@@ -1,13 +1,43 @@
 import './globals.css';
-import { siteUrl, SITE_NAME, TAGLINE } from '@/lib/content';
+import { getCurrentTenant, getRequestBaseUrl } from '@/lib/currentTenant';
 
-export const metadata = {
-  metadataBase: new URL(siteUrl()),
-  title: { default: `${SITE_NAME} — ${TAGLINE}`, template: `%s | ${SITE_NAME}` },
-  description: 'O blog da Braziw com curiosidades sobre a França, dicas de francês, cultura europeia e muito mais para quem quer aprender o idioma.',
-  icons: { icon: '/img/logo.png' },
-  alternates: { types: { 'application/rss+xml': '/feed.xml' } },
-};
+export async function generateMetadata() {
+  const base = await getRequestBaseUrl(null, { allowStaticFallback: true });
+  let isHub = false;
+  let tenant = null;
+  try {
+    const res = await getCurrentTenant();
+    isHub = Boolean(res?.isHub);
+    tenant = res?.tenant || null;
+  } catch {
+    // Fallback seguro durante prerender estático (ex: /_not-found no build)
+  }
+
+  if (isHub) {
+    return {
+      metadataBase: new URL(base),
+      title: {
+        default: 'Grupo Mercatta — Blogs Inteligentes para Empresas',
+        template: '%s | Grupo Mercatta',
+      },
+      description: 'Plataforma multi-tenant de blogs corporativos de alta performance com SEO otimizado e Inteligência Artificial.',
+      icons: { icon: '/img/logo.png' },
+      alternates: { types: { 'application/rss+xml': `${base}/feed.xml` } },
+    };
+  }
+
+  const name = tenant?.site_title || tenant?.name || 'Blog';
+  const tagline = tenant?.site_tagline || 'Artigos e Dicas';
+  const icon = tenant?.favicon_url || tenant?.logo_url || '/img/logo.png';
+
+  return {
+    metadataBase: new URL(base),
+    title: { default: `${name} — ${tagline}`, template: `%s | ${name}` },
+    description: tenant?.site_description || 'Artigos, novidades e conteúdos exclusivos.',
+    icons: { icon },
+    alternates: { types: { 'application/rss+xml': `${base}/feed.xml` } },
+  };
+}
 
 export const viewport = { themeColor: '#0a1a44' };
 

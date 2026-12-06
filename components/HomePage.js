@@ -1,12 +1,13 @@
 import { Shell } from '@/components/Shell';
 import { Card, CtaBanner, Pagination, Pill, Sidebar, Cover, bgStyle } from '@/components/Parts';
 import { countVisible, getCategories, getStats, listVisible } from '@/lib/posts';
-import { CAT_ICONS, PER_PAGE, fdate, isoDay, siteUrl, trunc, MAIN_SITE } from '@/lib/content';
-import { getCurrentTenant } from '@/lib/currentTenant';
+import { CAT_ICONS, PER_PAGE, fdate, isoDay, trunc, MAIN_SITE } from '@/lib/content';
+import { getCurrentTenant, getRequestBaseUrl } from '@/lib/currentTenant';
 
 export async function HomePage({ page = 1, tenant: passedTenant = null }) {
   const current = passedTenant || (await getCurrentTenant()).tenant;
   const tenant = current || { id: 1, name: 'Braziw', site_title: 'Blog Braziw', site_tagline: 'Tudo sobre Francês' };
+  const base = page === 1 ? await getRequestBaseUrl(tenant) : '';
 
   const [feature, ...rest] = await listVisible({ limit: 3, offset: 0, tenantId: tenant.id }).catch(() => []);
   const side2 = rest.slice(0, 2);
@@ -166,8 +167,8 @@ export async function HomePage({ page = 1, tenant: passedTenant = null }) {
       </main>
       {page === 1 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-          '@context': 'https://schema.org', '@type': 'Blog', name: tenant.site_title || tenant.name, url: `${siteUrl()}/`, inLanguage: 'pt-BR',
-          publisher: { '@type': 'Organization', name: tenant.name, url: siteUrl() },
+          '@context': 'https://schema.org', '@type': 'Blog', name: tenant.site_title || tenant.name, url: `${base}/`, inLanguage: 'pt-BR',
+          publisher: { '@type': 'Organization', name: tenant.name, url: base },
         }) }} />
       )}
     </Shell>

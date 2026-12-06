@@ -3,7 +3,7 @@ import { Shell } from '@/components/Shell';
 import { Card, Pagination, Sidebar } from '@/components/Parts';
 import { countVisible, getAllCategories, listVisible } from '@/lib/posts';
 import { CAT_ICONS, PER_PAGE } from '@/lib/content';
-import { getCurrentTenant } from '@/lib/currentTenant';
+import { getCurrentTenant, getRequestBaseUrl } from '@/lib/currentTenant';
 import { getUser } from '@/lib/auth';
 import { SuspendedBlogScreen } from '@/components/SuspendedBlogScreen';
 
@@ -52,6 +52,7 @@ export async function CategoryPage({ slug, page = 1 }) {
 
 export async function categoryMetadata(slug, page = 1) {
   const { tenant } = await getCurrentTenant();
+  const base = await getRequestBaseUrl(tenant);
   const cats = await getAllCategories(tenant?.id);
   const cat = cats.find((c) => c.slug === slug);
   if (!cat) return {};
@@ -65,6 +66,6 @@ export async function categoryMetadata(slug, page = 1) {
       shortcut: icon,
       apple: icon,
     },
-    alternates: { canonical },
+    alternates: { canonical: `${base}${canonical}` },
   };
 }

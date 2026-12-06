@@ -1,7 +1,7 @@
 import { HomePage } from '@/components/HomePage';
 import { MercattaHubLanding } from '@/components/MercattaHubLanding';
 import { SuspendedBlogScreen } from '@/components/SuspendedBlogScreen';
-import { getCurrentTenant } from '@/lib/currentTenant';
+import { getCurrentTenant, getRequestBaseUrl } from '@/lib/currentTenant';
 import { listTenants } from '@/lib/tenant';
 import { getUser } from '@/lib/auth';
 
@@ -9,21 +9,37 @@ export const revalidate = 0;
 
 export async function generateMetadata() {
   const { isHub, tenant } = await getCurrentTenant();
+  const base = await getRequestBaseUrl(tenant);
   if (isHub) {
+    const title = 'Grupo Mercatta — Blogs Inteligentes para Empresas (SaaS Multi-Tenant)';
+    const description = 'Tenha um blog corporativo de alta performance no seu próprio domínio com artigos gerados por Inteligência Artificial (Google Gemini) e SEO otimizado.';
     return {
-      title: 'Grupo Mercatta — Blogs Inteligentes para Empresas (SaaS Multi-Tenant)',
-      description: 'Tenha um blog corporativo de alta performance no seu próprio domínio com artigos gerados por Inteligência Artificial (Google Gemini) e SEO otimizado.',
-      icons: { icon: '/img/logo.png', shortcut: '/img/logo.png', apple: '/img/logo.png' }
+      title,
+      description,
+      icons: { icon: '/img/logo.png', shortcut: '/img/logo.png', apple: '/img/logo.png' },
+      alternates: { canonical: `${base}/`, types: { 'application/rss+xml': `${base}/feed.xml` } },
+      openGraph: { type: 'website', title, description, url: `${base}/`, locale: 'pt_BR', siteName: 'Grupo Mercatta' },
     };
   }
   const favicon = tenant?.favicon_url || tenant?.logo_url || '/img/logo.png';
+  const title = `${tenant?.site_title || tenant?.name || 'Blog'} — ${tenant?.site_tagline || 'Artigos e Dicas'}`;
+  const description = tenant?.site_description || 'Artigos, novidades e informações exclusivas.';
   return {
-    title: { absolute: `${tenant?.site_title || tenant?.name || 'Blog'} — ${tenant?.site_tagline || 'Artigos e Dicas'}` },
-    description: tenant?.site_description || 'Artigos, novidades e informações exclusivas.',
+    title: { absolute: title },
+    description,
     icons: {
       icon: favicon,
       shortcut: favicon,
       apple: favicon,
+    },
+    alternates: { canonical: `${base}/`, types: { 'application/rss+xml': `${base}/feed.xml` } },
+    openGraph: {
+      type: 'website',
+      title,
+      description,
+      url: `${base}/`,
+      locale: 'pt_BR',
+      siteName: tenant?.site_title || tenant?.name || 'Blog',
     },
   };
 }
