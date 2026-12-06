@@ -25,11 +25,39 @@ function PasswordField({ id, label, value, onChange, autoComplete, hint, meter }
   );
 }
 
-function Logo() {
-  return <div className="a-auth-logo"><img src="/img/logo.png" alt="bra'ziw — Idiomas e Intercâmbios" width="88" height="65" /></div>;
+function Logo({ brand }) {
+  if (brand?.logo_url) {
+    return (
+      <div className="a-auth-logo">
+        <img src={brand.logo_url} alt={brand.name || 'Logo'} />
+      </div>
+    );
+  }
+  const initial = (brand?.name || 'B').trim().slice(0, 1).toUpperCase();
+  return (
+    <div className="a-auth-logo">
+      <div
+        aria-hidden="true"
+        style={{
+          width: 64,
+          height: 64,
+          borderRadius: 16,
+          background: brand?.primary_color || '#2563eb',
+          color: '#fff',
+          display: 'grid',
+          placeItems: 'center',
+          fontSize: 28,
+          fontWeight: 800,
+          boxShadow: 'var(--shadow)',
+        }}
+      >
+        {initial}
+      </div>
+    </div>
+  );
 }
 
-export function LoginForm() {
+export function LoginForm({ brand }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -42,8 +70,8 @@ export function LoginForm() {
   return (
     <main className="a-auth">
       <form className="a-auth-card" onSubmit={submit} noValidate>
-        <Logo />
-        <h1>Painel do Blog</h1>
+        <Logo brand={brand} />
+        <h1>{brand?.name ? `Painel — ${brand.name}` : 'Painel do Blog'}</h1>
         <p className="lead">Entre para criar, agendar e publicar artigos.</p>
         {error && <div className="a-note err" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
         <div className="a-field"><label htmlFor="email">E-mail</label>
@@ -56,7 +84,7 @@ export function LoginForm() {
   );
 }
 
-export function ForgotForm() {
+export function ForgotForm({ brand }) {
   const [email, setEmail] = useState('');
   const [done, setDone] = useState('');
   const [error, setError] = useState('');
@@ -69,7 +97,7 @@ export function ForgotForm() {
   return (
     <main className="a-auth">
       <form className="a-auth-card" onSubmit={submit} noValidate>
-        <Logo />
+        <Logo brand={brand} />
         <h1>Esqueceu a senha?</h1>
         <p className="lead">Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.</p>
         {done ? <div className="a-note ok" role="status">{done}</div> : (
@@ -86,7 +114,7 @@ export function ForgotForm() {
   );
 }
 
-export function ResetForm({ token }) {
+export function ResetForm({ token, brand }) {
   const [state, setState] = useState({ loading: true, valid: false });
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -105,7 +133,7 @@ export function ResetForm({ token }) {
   return (
     <main className="a-auth">
       <form className="a-auth-card" onSubmit={submit} noValidate>
-        <Logo />
+        <Logo brand={brand} />
         {state.loading ? <p className="lead">Verificando link…</p> : !state.valid ? (
           <>
             <h1>Link inválido</h1>

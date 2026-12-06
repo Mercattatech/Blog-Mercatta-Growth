@@ -232,7 +232,7 @@
 .a-auth-card { width: min(440px, 100%); padding: 38px 36px 32px; border-radius: 28px; background: rgba(255, 255, 255, .94); color: #0f1b3d; box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .55); animation: a-in .6s var(--ease) both; }
 [data-theme='dark'] .a-auth-card { background: rgba(13, 24, 56, .88); color: #e9eefc; border: 1px solid rgba(255, 255, 255, .1); backdrop-filter: blur(20px); }
 .a-auth-logo { display: flex; justify-content: center; margin-bottom: 18px; }
-.a-auth-logo img { width: 88px; height: auto; border-radius: 16px; background: #fff; padding: 6px; box-shadow: var(--shadow); }
+.a-auth-logo img { max-width: 180px; max-height: 76px; width: auto; height: auto; object-fit: contain; border-radius: 14px; background: #fff; padding: 8px 12px; box-shadow: var(--shadow); }
 .a-auth-card h1 { font-size: 27px; text-align: center; margin-bottom: 6px; }
 .a-auth-card .lead { text-align: center; color: var(--muted); margin: 0 0 24px; font-size: 15px; }
 .a-auth-links { display: flex; justify-content: space-between; margin-top: 18px; font-size: 14px; }

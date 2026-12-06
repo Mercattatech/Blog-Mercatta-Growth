@@ -169,7 +169,7 @@ export default function UsersManager({ initial, me, smtp }) {
               id="ue"
               className="a-input"
               type="email"
-              placeholder="exemplo@braziw.com.br"
+              placeholder="nome@empresa.com.br"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               required
