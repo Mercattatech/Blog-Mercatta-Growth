@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { api, Icon, Spin, toast } from './ui.js';
 
 const FIELDS = [
@@ -17,6 +18,7 @@ const FIELDS = [
 ];
 
 export default function TrainingForm({ initial, refs: initialRefs, aiOn, model }) {
+  const router = useRouter();
   const [t, setT] = useState(initial);
   const [refs, setRefs] = useState(initialRefs);
   const [q, setQ] = useState('');
@@ -62,7 +64,13 @@ export default function TrainingForm({ initial, refs: initialRefs, aiOn, model }
 
   async function save(e) {
     e.preventDefault(); setSaving(true);
-    try { await api('/api/admin/training/', { method: 'PUT', data: { ...t, reference_post_ids: refs.map((r) => r.id) } }); setDirty(false); toast('Treinamento salvo! As próximas ideias e artigos já usam estas regras.'); }
+    try {
+      const res = await api('/api/admin/training/', { method: 'PUT', data: { ...t, reference_post_ids: refs.map((r) => r.id) } });
+      if (res?.training) setT(res.training);
+      setDirty(false);
+      router.refresh();
+      toast('Treinamento salvo! As próximas ideias e artigos já usam estas regras.');
+    }
     catch (err) { toast(err.message, 'err'); } finally { setSaving(false); }
   }
   const addRef = (p) => { if (refs.length < 5 && !refs.some((r) => r.id === p.id)) { setRefs([...refs, p]); setDirty(true); } setQ(''); setFound([]); };
