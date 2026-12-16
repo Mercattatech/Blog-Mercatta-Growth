@@ -1594,6 +1594,13 @@ export function AppearanceForm({ initialTenant, allTenants = [], isSuperAdmin = 
     card_pill_bg: initialTheme.card_pill_bg || 'rgba(0, 85, 255, 0.1)',
     card_pill_text: initialTheme.card_pill_text || '#0055ff',
 
+    // Sidebar / Assuntos Populares (Tags)
+    tag_bg: initialTheme.tag_bg || '#eef2fa',
+    tag_text: initialTheme.tag_text || '#475569',
+    tag_border: initialTheme.tag_border || '#cbd5e1',
+    tag_hover_bg: initialTheme.tag_hover_bg || '#ffc92b',
+    tag_hover_text: initialTheme.tag_hover_text || '#1a1400',
+
     // Body & Footer
     body_bg: initialTheme.body_bg || initialTenant?.bg_color || '#f8fafc',
     body_text: initialTheme.body_text || '#0f172a',
@@ -3336,6 +3343,86 @@ export function AppearanceForm({ initialTenant, allTenants = [], isSuperAdmin = 
                 value={theme.card_pill_text}
                 onChange={(v) => updateColor('card_pill_text', v)}
               />
+            </div>
+
+            <div style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--line)' }}>
+              <h4 style={{ margin: '0 0 6px 0', fontSize: '1rem', fontWeight: 700 }}>
+                🏷️ Assuntos Populares (Pílulas da Barra Lateral Direita)
+              </h4>
+              <p style={{ margin: '0 0 14px 0', color: 'var(--muted)', fontSize: '0.82rem' }}>
+                Personalize as pílulas de tags exibidas no bloco &ldquo;Assuntos populares&rdquo; na lateral direita e nos artigos.
+              </p>
+
+              <div style={{
+                background: theme.body_bg || '#f8fafc',
+                border: '1px solid var(--line)',
+                borderRadius: 12,
+                padding: '14px 16px',
+                marginBottom: 16,
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: 8,
+              }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: theme.body_text || '#0f172a', marginRight: 6 }}>
+                  Preview:
+                </span>
+                {['gestão de frotas', 'locação corporativa', 'otimização'].map((lbl) => (
+                  <span key={lbl} style={{
+                    fontSize: 13,
+                    padding: '6px 13px',
+                    borderRadius: 999,
+                    background: theme.tag_bg,
+                    border: `1px solid ${theme.tag_border}`,
+                    color: theme.tag_text,
+                  }}>
+                    {lbl}
+                  </span>
+                ))}
+                <span style={{
+                  fontSize: 13,
+                  padding: '6px 13px',
+                  borderRadius: 999,
+                  background: theme.tag_hover_bg,
+                  border: `1px solid ${theme.tag_hover_bg}`,
+                  color: theme.tag_hover_text,
+                }} title="Exemplo ao passar o mouse">
+                  hover (ao passar o mouse)
+                </span>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 18 }}>
+                <ColorField
+                  label="Fundo da Pílula (Assuntos Populares)"
+                  hint="Cor de fundo das tags laterais"
+                  value={theme.tag_bg}
+                  onChange={(v) => updateColor('tag_bg', v)}
+                />
+                <ColorField
+                  label="Texto da Pílula (Assuntos Populares)"
+                  hint="Cor da letra dentro das tags"
+                  value={theme.tag_text}
+                  onChange={(v) => updateColor('tag_text', v)}
+                />
+                <ColorField
+                  label="Borda da Pílula (Assuntos Populares)"
+                  hint="Contorno ao redor de cada tag"
+                  value={theme.tag_border}
+                  onChange={(v) => updateColor('tag_border', v)}
+                />
+                <ColorField
+                  label="Fundo ao Passar o Mouse (Hover)"
+                  hint="Cor de destaque quando o cursor passa"
+                  value={theme.tag_hover_bg}
+                  onChange={(v) => updateColor('tag_hover_bg', v)}
+                />
+                <ColorField
+                  label="Texto ao Passar o Mouse (Hover)"
+                  hint="Cor da letra durante o hover"
+                  value={theme.tag_hover_text}
+                  onChange={(v) => updateColor('tag_hover_text', v)}
+                />
+              </div>
             </div>
           </div>
         )}

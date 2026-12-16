@@ -255,8 +255,8 @@ a.pg:hover { background: var(--blue); color: #fff; transform: translateY(-2px); 
 [data-theme='dark'] .recent-list a:hover strong { color: var(--yellow); }
 .rt small { color: var(--card-meta-color, var(--muted)); font-size: 12px; }
 .tag-cloud, .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tag { font-size: 13px; padding: 6px 13px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); transition: all .2s; }
-.tag:hover { background: var(--yellow); border-color: var(--yellow); color: #1a1400; transform: translateY(-2px); }
+.tag { font-size: 13px; padding: 6px 13px; border-radius: 999px; background: var(--tag-bg, var(--surface-2)); border: 1px solid var(--tag-border, var(--line)); color: var(--tag-text, var(--muted)); transition: all .2s; }
+.tag:hover { background: var(--tag-hover-bg, var(--yellow)); border-color: var(--tag-hover-bg, var(--yellow)); color: var(--tag-hover-text, #1a1400); transform: translateY(-2px); }
 
 /* ---------- page hero (categoria / busca) ---------- */
 .page-hero { background: linear-gradient(160deg, var(--navy), var(--navy-2) 60%, #123a86); color: #fff; padding: 56px 0 64px; position: relative; overflow: hidden; }

@@ -181,6 +181,13 @@ export async function Shell({ active = '', tenant: passedTenant = null, children
     '--card-pill-bg': theme.card_pill_bg || `color-mix(in srgb, ${primaryCol} 12%, transparent)`,
     '--card-pill-text': theme.card_pill_text || primaryCol,
 
+    // Sidebar / Popular Tags
+    '--tag-bg': theme.tag_bg || (bgIsDark ? '#121f47' : '#eef2fa'),
+    '--tag-text': theme.tag_text || (bgIsDark ? '#cbd5e1' : '#475569'),
+    '--tag-border': theme.tag_border || (bgIsDark ? '#1c2a56' : '#cbd5e1'),
+    '--tag-hover-bg': theme.tag_hover_bg || btnCol,
+    '--tag-hover-text': theme.tag_hover_text || btnTextCol,
+
     // Body & Footer
     '--footer-bg': theme.footer_bg || '#08112c',
     '--footer-text': theme.footer_text || '#94a3b8',
