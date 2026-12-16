@@ -1,6 +1,6 @@
 import './admin.css';
 import { optionalUser } from '@/lib/guard.js';
-import { getCurrentTenant } from '@/lib/currentTenant.js';
+import { getCurrentTenant, tenantFaviconHref } from '@/lib/currentTenant.js';
 
 export async function generateMetadata() {
   let tenant = null;
@@ -17,7 +17,7 @@ export async function generateMetadata() {
   }
 
   const name = tenant?.name || 'do Blog';
-  const icon = tenant?.favicon_url || tenant?.logo_url || '/img/logo.png';
+  const icon = tenantFaviconHref(tenant);
 
   return {
     title: { default: `Painel ${name}`, template: `%s | Painel ${name}` },

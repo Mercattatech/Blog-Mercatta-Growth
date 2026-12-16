@@ -204,8 +204,6 @@ export async function Shell({ active = '', tenant: passedTenant = null, children
     }),
   };
 
-  const faviconUrl = tenant.favicon_url || tenant.logo_url || (tenant.slug === 'braziw' ? '/img/logo.png' : null);
-
   const tenantQuery = (tenant?.slug && tenant.slug !== 'mercatta') ? `?tenant=${tenant.slug}` : '';
   const homeHref = `/${tenantQuery}`;
   const catHref = (cSlug) => `/categoria/${cSlug}/${tenantQuery}`;
@@ -268,13 +266,6 @@ export async function Shell({ active = '', tenant: passedTenant = null, children
         <div dangerouslySetInnerHTML={{ __html: tenant.custom_body_scripts }} />
       )}
 
-      {faviconUrl && (
-        <>
-          <link rel="icon" href={faviconUrl} />
-          <link rel="shortcut icon" href={faviconUrl} />
-          <link rel="apple-touch-icon" href={faviconUrl} />
-        </>
-      )}
       <a className="skip" href="#conteudo">Pular para o conteúdo</a>
       <div className="progress" id="progress" aria-hidden="true" />
       <header className="site-header" id="header">

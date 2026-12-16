@@ -78,6 +78,8 @@ export function TenantsManager({ initialTenants = [], initialMainTenantId = null
     try {
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('preserve', '1');
+      formData.append('purpose', 'logo');
       const res = await api('/api/admin/upload/', {
         method: 'POST',
         form: formData,
@@ -101,6 +103,8 @@ export function TenantsManager({ initialTenants = [], initialMainTenantId = null
     try {
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('preserve', '1');
+      formData.append('purpose', 'favicon');
       const res = await api('/api/admin/upload/', {
         method: 'POST',
         form: formData,

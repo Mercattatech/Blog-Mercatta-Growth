@@ -1,5 +1,5 @@
 import './globals.css';
-import { getCurrentTenant, getRequestBaseUrl } from '@/lib/currentTenant';
+import { getCurrentTenant, getRequestBaseUrl, tenantFaviconHref } from '@/lib/currentTenant';
 
 export async function generateMetadata() {
   const base = await getRequestBaseUrl(null, { allowStaticFallback: true });
@@ -14,6 +14,7 @@ export async function generateMetadata() {
   }
 
   if (isHub) {
+    const hubIcon = tenantFaviconHref(tenant);
     return {
       metadataBase: new URL(base),
       title: {
@@ -21,20 +22,20 @@ export async function generateMetadata() {
         template: '%s | Grupo Mercatta',
       },
       description: 'Plataforma multi-tenant de blogs corporativos de alta performance com SEO otimizado e Inteligência Artificial.',
-      icons: { icon: '/img/logo.png' },
+      icons: { icon: [{ url: hubIcon, type: 'image/png', sizes: '64x64' }], shortcut: hubIcon, apple: hubIcon },
       alternates: { types: { 'application/rss+xml': `${base}/feed.xml` } },
     };
   }
 
   const name = tenant?.site_title || tenant?.name || 'Blog';
   const tagline = tenant?.site_tagline || 'Artigos e Dicas';
-  const icon = tenant?.favicon_url || tenant?.logo_url || '/img/logo.png';
+  const icon = tenantFaviconHref(tenant);
 
   return {
     metadataBase: new URL(base),
     title: { default: `${name} — ${tagline}`, template: `%s | ${name}` },
     description: tenant?.site_description || 'Artigos, novidades e conteúdos exclusivos.',
-    icons: { icon },
+    icons: { icon: [{ url: icon, type: 'image/png', sizes: '64x64' }], shortcut: icon, apple: icon },
     alternates: { types: { 'application/rss+xml': `${base}/feed.xml` } },
   };
 }

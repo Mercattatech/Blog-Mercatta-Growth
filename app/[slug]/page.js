@@ -3,7 +3,7 @@ import { Shell } from '@/components/Shell';
 import { Card, CtaBanner, Cover, Pill, Sidebar, bgStyle } from '@/components/Parts';
 import { getAdjacent, getPostBySlug, getRelated } from '@/lib/posts';
 import { MAIN_SITE, extractToc, fdate, isoDay, trunc } from '@/lib/content';
-import { getCurrentTenant, getRequestBaseUrl } from '@/lib/currentTenant';
+import { getCurrentTenant, getRequestBaseUrl, tenantFaviconHref } from '@/lib/currentTenant';
 import { getTenantById, fixBrandLinks } from '@/lib/tenant';
 import { getUser } from '@/lib/auth';
 import { SuspendedBlogScreen } from '@/components/SuspendedBlogScreen';
@@ -20,7 +20,12 @@ export async function generateMetadata({ params }) {
   const base = await getRequestBaseUrl(tenant);
   const desc = post.seo_description || post.excerpt;
   const siteName = post.tenant_name || tenant?.site_title || tenant?.name || 'Blog';
-  const icon = post.tenant_favicon_url || tenant?.favicon_url || post.tenant_logo_url || tenant?.logo_url || '/img/logo.png';
+  const icon = tenantFaviconHref({
+    id: post.tenant_id || tenant?.id,
+    slug: post.tenant_slug || tenant?.slug,
+    favicon_url: post.tenant_favicon_url || tenant?.favicon_url,
+    logo_url: post.tenant_logo_url || tenant?.logo_url,
+  });
   const ogImage = post.cover_url ? (post.cover_url.startsWith('http') ? post.cover_url : `${base}${post.cover_url}`) : undefined;
   return {
     title: post.seo_title || post.title,

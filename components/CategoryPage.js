@@ -3,7 +3,7 @@ import { Shell } from '@/components/Shell';
 import { Card, Pagination, Sidebar } from '@/components/Parts';
 import { countVisible, getAllCategories, listVisible } from '@/lib/posts';
 import { CAT_ICONS, PER_PAGE } from '@/lib/content';
-import { getCurrentTenant, getRequestBaseUrl } from '@/lib/currentTenant';
+import { getCurrentTenant, getRequestBaseUrl, tenantFaviconHref } from '@/lib/currentTenant';
 import { getUser } from '@/lib/auth';
 import { SuspendedBlogScreen } from '@/components/SuspendedBlogScreen';
 
@@ -57,7 +57,7 @@ export async function categoryMetadata(slug, page = 1) {
   const cat = cats.find((c) => c.slug === slug);
   if (!cat) return {};
   const canonical = page === 1 ? `/categoria/${slug}/` : `/categoria/${slug}/pagina/${page}/`;
-  const icon = tenant?.favicon_url || tenant?.logo_url || '/img/logo.png';
+  const icon = tenantFaviconHref(tenant);
   return {
     title: page === 1 ? cat.name : `${cat.name} — página ${page}`,
     description: `Artigos da categoria ${cat.name} no blog ${tenant?.name || 'Oficial'}.`,

@@ -1650,6 +1650,8 @@ export function AppearanceForm({ initialTenant, allTenants = [], isSuperAdmin = 
     try {
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('preserve', '1');
+      formData.append('purpose', 'logo');
       const res = await api('/api/admin/upload/', { method: 'POST', form: formData });
       if (res.url) {
         setGeneralForm((prev) => ({ ...prev, logo_url: res.url }));
@@ -1670,6 +1672,8 @@ export function AppearanceForm({ initialTenant, allTenants = [], isSuperAdmin = 
     try {
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('preserve', '1');
+      formData.append('purpose', 'favicon');
       const res = await api('/api/admin/upload/', { method: 'POST', form: formData });
       if (res.url) {
         setGeneralForm((prev) => ({ ...prev, favicon_url: res.url }));
