@@ -24,9 +24,18 @@ function generateSecurePassword() {
   return pass.sort(() => 0.5 - Math.random()).join('');
 }
 
-export default function UsersManager({ initial, me, smtp }) {
+export default function UsersManager({
+  initial,
+  me,
+  smtp,
+  isGlobalSuper = false,
+  tenants = [],
+  currentTenantId = null,
+  currentTenantName = '',
+}) {
+  const defaultTenantId = currentTenantId ? String(currentTenantId) : (tenants[0]?.id ? String(tenants[0].id) : '');
   const [users, setUsers] = useState(initial);
-  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'author' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'author', tenant_id: defaultTenantId });
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState('');
   const [link, setLink] = useState('');
@@ -43,14 +52,18 @@ export default function UsersManager({ initial, me, smtp }) {
     setBusy('create');
     setLink('');
     try {
-      const r = await api('/api/admin/users/', { method: 'POST', data: form });
+      const payload = {
+        ...form,
+        tenant_id: form.tenant_id ? Number(form.tenant_id) : undefined,
+      };
+      const r = await api('/api/admin/users/', { method: 'POST', data: payload });
       if (r.created_with_password) {
         toast(`Usuário ${r.user.name} cadastrado com sucesso!`);
       } else {
         toast(smtp ? 'Convite enviado por e-mail!' : 'Usuário criado com link de acesso.');
         if (r.link) setLink(r.link);
       }
-      setForm({ name: '', email: '', password: '', role: 'author' });
+      setForm({ name: '', email: '', password: '', role: 'author', tenant_id: defaultTenantId });
       await reload();
     } catch (err) {
       toast(err.message, 'err');
@@ -127,8 +140,12 @@ export default function UsersManager({ initial, me, smtp }) {
     <>
       <div className="adm-head">
         <div>
-          <h2>Usuários</h2>
-          <p>Cadastre autores e administradores com usuário e senha para acesso imediato ao painel.</p>
+          <h2>Usuários{!isGlobalSuper && currentTenantName ? ` — ${currentTenantName}` : ''}</h2>
+          <p>
+            {!isGlobalSuper && currentTenantName
+              ? `Os usuários cadastrados aqui terão acesso exclusivo ao painel de ${currentTenantName}.`
+              : 'Cadastre autores e administradores com usuário e senha para acesso imediato ao painel.'}
+          </p>
         </div>
       </div>
 
@@ -221,6 +238,22 @@ export default function UsersManager({ initial, me, smtp }) {
               <option value="admin">Administrador (Acesso total)</option>
             </select>
           </div>
+
+          {isGlobalSuper && tenants.length > 0 && (
+            <div className="a-field" style={{ margin: 0, gridColumn: '1 / -1' }}>
+              <label htmlFor="ut">Empresa / Blog</label>
+              <select
+                id="ut"
+                className="a-select"
+                value={form.tenant_id}
+                onChange={(e) => setForm({ ...form, tenant_id: e.target.value })}
+              >
+                {tenants.map((t) => (
+                  <option key={t.id} value={String(t.id)}>{t.name} ({t.slug})</option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         <div className="a-row end" style={{ marginTop: 18 }}>
@@ -237,6 +270,7 @@ export default function UsersManager({ initial, me, smtp }) {
             <thead>
               <tr>
                 <th>Usuário</th>
+                {isGlobalSuper && <th>Empresa</th>}
                 <th>Papel</th>
                 <th>Status da Senha</th>
                 <th>Último acesso</th>
@@ -247,6 +281,7 @@ export default function UsersManager({ initial, me, smtp }) {
             <tbody>
               {users.map((u) => {
                 const self = u.id === me;
+                const isRowSuper = u.role === 'superadmin';
                 return (
                   <tr key={u.id} style={busy === `u${u.id}` ? { opacity: 0.5 } : undefined}>
                     <td>
@@ -256,18 +291,39 @@ export default function UsersManager({ initial, me, smtp }) {
                       <small className="muted">{u.email}</small>
                       {!u.active && <> <span className="a-badge off">desativado</span></>}
                     </td>
+                    {isGlobalSuper && (
+                      <td>
+                        <select
+                          className="a-select"
+                          style={{ width: 180, padding: '6px 10px', fontSize: 13 }}
+                          value={u.tenant_id ? String(u.tenant_id) : ''}
+                          disabled={isRowSuper}
+                          aria-label={`Empresa de ${u.name}`}
+                          onChange={(e) => patch(u, { tenant_id: Number(e.target.value) }, 'Empresa do usuário atualizada.')}
+                        >
+                          {!u.tenant_id && <option value="">Sem empresa</option>}
+                          {tenants.map((t) => (
+                            <option key={t.id} value={String(t.id)}>{t.name}</option>
+                          ))}
+                        </select>
+                      </td>
+                    )}
                     <td>
-                      <select
-                        className="a-select"
-                        style={{ width: 145, padding: '6px 10px', fontSize: 13.5 }}
-                        value={u.role}
-                        disabled={self}
-                        aria-label={`Papel de ${u.name}`}
-                        onChange={(e) => patch(u, { role: e.target.value }, 'Papel atualizado.')}
-                      >
-                        <option value="author">Autor</option>
-                        <option value="admin">Administrador</option>
-                      </select>
+                      {isRowSuper ? (
+                        <span className="a-badge published">Super Admin</span>
+                      ) : (
+                        <select
+                          className="a-select"
+                          style={{ width: 145, padding: '6px 10px', fontSize: 13.5 }}
+                          value={u.role}
+                          disabled={self}
+                          aria-label={`Papel de ${u.name}`}
+                          onChange={(e) => patch(u, { role: e.target.value }, 'Papel atualizado.')}
+                        >
+                          <option value="author">Autor</option>
+                          <option value="admin">Administrador</option>
+                        </select>
+                      )}
                     </td>
                     <td>
                       {u.has_password ? (
@@ -300,7 +356,7 @@ export default function UsersManager({ initial, me, smtp }) {
                         >
                           <Icon name="mail" size={14} /> Link
                         </button>
-                        {!self && (
+                        {!self && !isRowSuper && (
                           <button
                             className="a-btn ghost sm"
                             type="button"
@@ -309,7 +365,7 @@ export default function UsersManager({ initial, me, smtp }) {
                             {u.active ? 'Desativar' : 'Reativar'}
                           </button>
                         )}
-                        {!self && (
+                        {!self && !isRowSuper && (
                           <button
                             className="a-btn danger sm"
                             type="button"
